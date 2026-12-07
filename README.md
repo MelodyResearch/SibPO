@@ -31,6 +31,7 @@ For just the equations and the categorical example, the dependencies are PyTorch
 Run the following in Bash. Set absolute storage roots to keep generated inputs and model files outside the checkout. The example creates 40 synthetic histories, takes two optimizer steps on a randomly initialized miniature Wan adapter, reloads the checkpoint, samples four continuations of one validation history and computes its categorical energy score.
 
 ```bash
+export PYTHONHASHSEED=0
 work=$(mktemp -d)
 export SIBPO_DATA="$work/data" SIBPO_CKPT="$work/checkpoints" SIBPO_OUT="$work/out"
 source scripts/env.sh
@@ -114,7 +115,7 @@ The last line runs the seed-0 Cosmos-2B PisaBench, Physion, Kubric, PAWBench/Cal
 | Appendix E, released PISA models | `python scripts/11_run_matrix.py --what eval --models OSP` |
 | Full Cosmos-2B matrix, including held-out Physion and continuation runs | `python scripts/11_run_matrix.py --what train --models C2B`, then `python scripts/11_run_matrix.py --what eval --models C2B` |
 
-For two nodes, run the same matrix stage on each node with `--num_nodes 2 --node_rank 0` and `--num_nodes 2 --node_rank 1`, respectively. Both nodes need the same checkout and shared output root. Complete prerequisites on both nodes before starting the next stage. Use the Slurm single-run wrapper with `RUN_ID` exported and a writable `logs/` directory. The external RLVR-World estimator requires preparation of its bandwidth and presample files before dispatching individual token-model runs.
+For two nodes, run the same matrix stage on each node with `--num_nodes 2 --node_rank 0` and `--num_nodes 2 --node_rank 1`, respectively. Both nodes need the same checkout and shared output root. Complete prerequisites on both nodes before starting the next stage. The archived trainer initializes with a rank-dependent seed and averages gradients. A two-rank CPU probe found different initial LoRA A matrices across ranks. Historical per-rank states are unavailable. Distributed numerical equivalence to the paper is an open issue. Use the Slurm single-run wrapper with `RUN_ID` exported and a writable `logs/` directory. The external RLVR-World estimator requires preparation of its bandwidth and presample files before dispatching individual token-model runs.
 
 ### Reproducing ablation studies
 
@@ -146,7 +147,7 @@ Use the unrounded entries in `tables/cells.csv`, identified by table, model, met
 |---|---|
 | Equations, sampling and gradient flow | CPU numerical tests cover polynomial weights, reward subtraction, leave-one-out estimates and gradients. An independent finite difference checks the expected score gradient. |
 | Small-model end-to-end pipeline | CPU tests exercise miniature Cosmos, Wan and CogVideoX adapters, training, decoding and checkpoint output. CPU Gloo executed a two-process tiny training job. |
-| Evaluation from existing observations | The archived observations regenerated 1,337 metric cells and 16 confidence intervals. Table 1 agrees at the printed precision. Four robot-metric entries in Table S3 and one CaliBench entry in Table S4 differ at that precision. This check uses existing samples. |
+| Evaluation from existing observations | The archived observations regenerated 1,337 metric cells and 16 confidence intervals. Table 1 agrees at the printed precision. Comparisons at the printed precision found four differing robot-metric entries in Table S3 and one CaliBench entry in Table S4. The appendix correlation between Real2Sim error and task centrality also differs. This check uses existing samples. |
 | Full GPU campaign | The registry reconstructs 555 training and 1,428 evaluation tasks. Pretrained-weight runs, CUDA/NCCL training and fresh end-to-end paper metrics await hardware validation. |
 
 ## Citation

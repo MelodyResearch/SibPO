@@ -1,0 +1,6 @@
+method:   # EBFT: alignment-minus-diversity on frozen-generator features, RLOO baseline
+  name: ebft
+  trainer: rl
+  advantage: {preset: ebft}
+  reward_source: ebft
+  kl: reverse

@@ -1,0 +1,6 @@
+method:   # Table S6 'Group standard-deviation normalization'
+  name: sibpo_group_std
+  trainer: rl
+  advantage: {preset: sibpo_group_std}
+  reward_source: readout
+  kl: reverse

@@ -1,0 +1,18 @@
+model:
+  key: cogvideox15_5b_i2v
+  arch: cogvideox15
+  pretrained: zai-org/CogVideoX1.5-5B-I2V      # formerly THUDM/CogVideoX1.5-5B-I2V
+  height: 256
+  width: 448
+  num_frames: 25             # 7 latent frames + 1 padding (patch_size_t = 2)
+  fps: 16
+  num_steps: 10
+  noise_level: 0.8           # DDIM eta
+  guidance_scale: 6.0
+  lora_rank: 64
+  lora_alpha: 64
+  gradient_checkpointing: true
+  offload_text_encoder: false
+eval_model:
+  height: 480
+  width: 832

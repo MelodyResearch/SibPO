@@ -1,0 +1,7 @@
+method:   # flow-matching fine-tuning on recorded futures, same GPU hours as SibPO
+  name: sft
+  trainer: sft
+  advantage: {preset: sibpo}
+train:
+  gpu_hours_budget: 21.6     # per model: 21.6 / 18.7 / 28.4 / 126.0 (Cosmos-2B / Wan / CogVideoX / Cosmos-14B)
+  num_updates: 100000

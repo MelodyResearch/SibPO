@@ -1,0 +1,7 @@
+vbench                     # VBench-I2V (vbench2_beta_i2v)
+opencv-python-headless
+matplotlib
+pandas>=2.0
+google-genai               # CaliBench judge (Gemini)
+openai                     # PAWEval (OpenAI-compatible OpenRouter endpoint)
+tabulate

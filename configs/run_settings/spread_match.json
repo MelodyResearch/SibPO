@@ -1,0 +1,10 @@
+{
+  "base": {
+    "guidance_mult": 0.75,
+    "noise_mult": 1.2
+  },
+  "fgrpo": {
+    "guidance_mult": 0.75,
+    "noise_mult": 1.6
+  }
+}

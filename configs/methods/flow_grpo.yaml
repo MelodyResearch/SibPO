@@ -1,0 +1,7 @@
+method:   # Flow-GRPO: negative training-readout distance, group mean + std normalisation
+  name: flow_grpo
+  trainer: rl
+  advantage: {preset: flow_grpo}
+  reward_source: readout
+  kl: reverse
+  judge_flip: 0.0

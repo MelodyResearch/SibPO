@@ -1,0 +1,6 @@
+method:   # Table 2: sibling-term weight lambda = 1.5
+  name: sibpo_lam1.5
+  trainer: rl
+  advantage: {preset: sibpo_lam1.5}
+  reward_source: readout
+  kl: reverse

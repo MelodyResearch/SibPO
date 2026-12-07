@@ -1,0 +1,8 @@
+method:   # PISA-ORO (depth): reward backpropagated through sampler + decoder
+  name: oro_depth
+  trainer: oro
+  advantage: {preset: sibpo}
+  oro_reward: depth
+  grad_steps: all
+train:
+  micro_batch: 1

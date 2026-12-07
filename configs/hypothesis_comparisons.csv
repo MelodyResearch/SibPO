@@ -1,0 +1,17 @@
+comparison_id,comparison,family,unit,model,method_a,method_b,setting
+C01,"PisaBench KS, Cosmos-2B: SibPO - DPH-RL",primary,pb_ks,C2B,sibpo,dphrl,full/G8/w0/u150
+C02,"PisaBench KS, Cosmos-2B: SibPO - DynamicsBoost",primary,pb_ks,C2B,sibpo,dynboost,full/G8/w0/u150
+C03,"PisaBench KS, Cosmos-2B: SibPO - SibPO M=0",ablation,pb_ks,C2B,sibpo,sibpo_m0,full/G8/w0/u150
+C04,"PisaBench KS held-out, Cosmos-2B: SibPO - DPH-RL",transfer,pb_ks,C2B,sibpo,dphrl,no_falling/G8/w0/u150
+C05,"PisaBench KS, CogVideoX: SibPO - DPH-RL",generality,pb_ks,CV5B,sibpo,dphrl,full/G8/w0/u150
+C06,"PisaBench KS, Cosmos-14B: SibPO - DPH-RL",scale,pb_ks,C14B,sibpo,dphrl,full/G8/w0/u150
+C07,"PisaBench KS, Cosmos-2B G=4: success count - SibPO",ablation,pb_ks,C2B,success,sibpo,full/G4/w0/u150
+C08,"Physion fair Brier, Cosmos-2B: SibPO - SFT",primary,ph_brier,C2B,sibpo,sft,G8/w0
+C09,"Kubric KS, Cosmos-2B: SibPO - DPH-RL",primary,ku_ks,C2B,sibpo,dphrl,
+C10,"PAWBench TVD, Cosmos-2B: SibPO - base",transfer,paw_tvd,C2B,sibpo,base,
+C11,"CaliBench mnTV, Cosmos-2B: SibPO - base",transfer,cali,C2B,sibpo,base,
+C12,"PAWBench TVD, Cosmos-2B: SibPO - DiverseGRPO",transfer,paw_tvd,C2B,sibpo,divgrpo,
+C13,"CaliBench mnTV, Cosmos-2B: Flow-GRPO - base",transfer,cali,C2B,fgrpo,base,
+C14,"PAWBench TVD, Cosmos-14B: SibPO - SFT",transfer,paw_tvd,C14B,sibpo,sft,
+C15,"CaliBench mnTV, Cosmos-14B: SibPO - DiverseGRPO",transfer,cali,C14B,sibpo,divgrpo,
+C16,"Real2Sim MAE x1e-2: SibPO - DPH-RL",policy_eval,r2s,IVG,sibpo,dphrl,

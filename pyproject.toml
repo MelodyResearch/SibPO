@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sibpo"
+version = "1.0.0"
+description = "Sibling-paired Policy Optimization: a proper objective for outcome frequencies in video world-model post-training"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+include = ["sibpo*"]

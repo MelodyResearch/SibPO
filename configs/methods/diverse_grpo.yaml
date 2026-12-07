@@ -1,0 +1,6 @@
+method:   # DiverseGRPO: Flow-GRPO reward + spectral-clustering creativity bonus (DINOv2 features)
+  name: diverse_grpo
+  trainer: rl
+  advantage: {preset: diverse_grpo, bonus_weight: 0.5}
+  reward_source: readout
+  kl: reverse

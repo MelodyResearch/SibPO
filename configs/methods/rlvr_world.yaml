@@ -1,0 +1,6 @@
+method:   # RLVR-World on flow models = Flow-GRPO with -(L1 + LPIPS) to the recorded frames
+  name: rlvr_world
+  trainer: rl
+  advantage: {preset: rlvr_world}
+  reward_source: l1_lpips
+  kl: reverse

@@ -1,0 +1,12 @@
+# Physion all-but-one: retrain without the 'dominoes' scenario, evaluate on its test videos.
+data:
+  name: abo_dominoes
+  manifests:
+    falling: ${oc.env:SIBPO_DATA,data}/manifests/falling.jsonl
+    physion: ${oc.env:SIBPO_DATA,data}/manifests/physion.jsonl
+    throw: ${oc.env:SIBPO_DATA,data}/manifests/throw.jsonl
+    bounce: ${oc.env:SIBPO_DATA,data}/manifests/bounce.jsonl
+    collide: ${oc.env:SIBPO_DATA,data}/manifests/collide.jsonl
+  exclude_families: []
+  exclude_scenarios: [physion_dominoes]
+  balance_families: true

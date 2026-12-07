@@ -1,0 +1,20 @@
+# CPU smoke-test model: random tiny weights, no download.
+model:
+  key: tiny_cogvideox15
+  arch: cogvideox15
+  tiny: true
+  height: 64
+  width: 64
+  num_frames: 9
+  fps: 16
+  num_steps: 3
+  noise_level: 0.7
+  guidance_scale: 3.0
+  lora_rank: 4
+  lora_alpha: 4
+  gradient_checkpointing: false
+eval_model:
+  height: 64
+  width: 64
+train:
+  micro_batch: 2

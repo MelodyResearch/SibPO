@@ -1,0 +1,6 @@
+method:   # MaxRL success-count normalisation: lambda = 0, M = G-1, SibPO sampling/readouts
+  name: success_count
+  trainer: rl
+  advantage: {preset: success_count}
+  reward_source: readout
+  kl: reverse

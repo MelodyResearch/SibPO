@@ -1,0 +1,22 @@
+# core (torch / torchvision installed separately for CUDA 12.4, see scripts/00_setup.sh)
+diffusers==0.39.0          # Cosmos2_5_PredictBasePipeline components (CosmosTransformer3DModel, AutoencoderKLWan)
+transformers==4.57.1
+accelerate>=1.4
+peft==0.17.1
+omegaconf>=2.3
+safetensors
+sentencepiece
+ftfy
+einops
+numpy
+scipy
+scikit-learn               # DiverseGRPO spectral clustering
+imageio[ffmpeg]
+imageio-ffmpeg
+pillow
+h5py                       # Physion HDF5
+lpips                      # RLVR-World reward
+huggingface_hub[cli]
+gdown
+wandb
+pytest

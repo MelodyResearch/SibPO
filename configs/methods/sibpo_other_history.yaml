@@ -1,0 +1,7 @@
+method:   # Table S6 / Fig. S5 'Other-history partner'
+  name: sibpo_other_history
+  trainer: rl
+  advantage: {preset: sibpo}
+  reward_source: readout
+  kl: reverse
+  partner: other_history

@@ -1,0 +1,12 @@
+method:
+  name: sibpo_paper_literal
+  trainer: rl
+  reward_source: readout
+  kl: reverse
+  partner: siblings
+  shared_init: false
+  judge_flip: 0.0
+  advantage:
+    preset: sibpo
+  optimization:
+    enabled: false

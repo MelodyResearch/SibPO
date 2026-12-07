@@ -1,0 +1,12 @@
+# Held-out mechanisms: every method retrained without the falling family (PisaBench held-out column).
+data:
+  name: no_falling
+  manifests:
+    falling: ${oc.env:SIBPO_DATA,data}/manifests/falling.jsonl
+    physion: ${oc.env:SIBPO_DATA,data}/manifests/physion.jsonl
+    throw: ${oc.env:SIBPO_DATA,data}/manifests/throw.jsonl
+    bounce: ${oc.env:SIBPO_DATA,data}/manifests/bounce.jsonl
+    collide: ${oc.env:SIBPO_DATA,data}/manifests/collide.jsonl
+  exclude_families: [falling]
+  exclude_scenarios: []
+  balance_families: true

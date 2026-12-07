@@ -1,0 +1,6 @@
+method:   # continuation preference pairs (longer recorded prefix wins) + asymmetric DPO
+  name: dynamicsboost
+  trainer: dynamicsboost
+  advantage: {preset: sibpo}
+  dpo_beta: 1000.0
+  long_prefix_latent_frames: [2, 3]

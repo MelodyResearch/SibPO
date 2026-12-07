@@ -1,0 +1,6 @@
+method:   # Table S6 'Mean-of-others baseline' (RLOO)
+  name: sibpo_mean_others
+  trainer: rl
+  advantage: {preset: sibpo_mean_others}
+  reward_source: readout
+  kl: reverse

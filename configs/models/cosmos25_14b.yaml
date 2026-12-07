@@ -1,0 +1,22 @@
+model:
+  key: cosmos25_14b
+  arch: cosmos25
+  pretrained: ${oc.env:SIBPO_CKPT,checkpoints}/cosmos25_14b_diffusers   # converted by scripts/01_download_weights.sh
+  revision: null
+  height: 256
+  width: 448
+  num_frames: 25
+  fps: 16
+  num_steps: 10
+  noise_level: 0.7
+  guidance_scale: 7.0
+  conditional_frame_timestep: 1.0e-4
+  lora_rank: 64
+  lora_alpha: 64
+  gradient_checkpointing: true
+  offload_text_encoder: true # 28 GB DiT + 15 GB Qwen2.5-VL do not both stay resident while training
+eval_model:
+  height: 480
+  width: 832
+train:
+  micro_batch: 1

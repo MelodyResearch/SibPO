@@ -1,0 +1,7 @@
+method:   # Table S6 'Shared initial noise' (DanceGRPO-style), later steps independent
+  name: sibpo_shared_noise
+  trainer: rl
+  advantage: {preset: sibpo}
+  reward_source: readout
+  kl: reverse
+  shared_init: true

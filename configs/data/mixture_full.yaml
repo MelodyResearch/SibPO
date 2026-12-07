@@ -1,0 +1,12 @@
+# Five mechanism families with one recorded future per history (Section 6.1).
+data:
+  name: full
+  manifests:
+    falling: ${oc.env:SIBPO_DATA,data}/manifests/falling.jsonl   # PISA simulated drops
+    physion: ${oc.env:SIBPO_DATA,data}/manifests/physion.jsonl   # 8 Physion contact scenarios
+    throw: ${oc.env:SIBPO_DATA,data}/manifests/throw.jsonl       # our Kubric, 4,000 histories
+    bounce: ${oc.env:SIBPO_DATA,data}/manifests/bounce.jsonl
+    collide: ${oc.env:SIBPO_DATA,data}/manifests/collide.jsonl
+  exclude_families: []
+  exclude_scenarios: []
+  balance_families: true

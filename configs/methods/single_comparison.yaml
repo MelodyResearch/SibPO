@@ -1,0 +1,6 @@
+method:   # Table 2 'Single comparison' (kappa with the record, group mean + std)
+  name: single_comparison
+  trainer: rl
+  advantage: {preset: single_comparison}
+  reward_source: readout
+  kl: reverse

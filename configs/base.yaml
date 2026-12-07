@@ -1,0 +1,26 @@
+# Shared defaults (Appendix B, "Configuration").  Every post-training method of a model
+# family uses these values; lr and kl_beta are selected once per method on the validation
+# split from {1e-5, 3e-5} x {0.01, 0.04} by scripts/10_select_hparams.py.
+run:
+  name: null
+train:
+  num_updates: 150          # 150 updates
+  P: 4                      # histories per update (one per GPU on a 4-GPU run)
+  G: 8                      # siblings per history
+  lr: 1.0e-5                # grid {1e-5, 3e-5}
+  kl_beta: 0.01             # grid {0.01, 0.04}
+  clip_range: 0.2           # PPO clip
+  adv_clip: 5.0
+  max_grad_norm: 1.0
+  weight_decay: 1.0e-4
+  micro_batch: 2            # siblings per forward/backward
+  timestep_fraction: 1.0    # train on all 10 sampler transitions
+  running_momentum: 0.9     # running scale c of Eq. (5)
+  seed: 0                   # three seeds: 0, 1, 2
+  save_every: 25            # checkpoints every 25 updates (training dynamics, Appendix F)
+  gpu_hours_budget: 0       # SFT only: stop after this many GPU hours (0 = by updates)
+readout:
+  num_frames: ${model.num_frames}
+  edges:
+    throw: ${oc.env:SIBPO_DATA,data}/readouts/throw_edges.json
+    collide: ${oc.env:SIBPO_DATA,data}/readouts/collide_edges.json

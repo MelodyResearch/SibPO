@@ -1,0 +1,6 @@
+method:   # Table 2 'SibPO, group mean'
+  name: sibpo_group_mean
+  trainer: rl
+  advantage: {preset: sibpo_group_mean}
+  reward_source: readout
+  kl: reverse

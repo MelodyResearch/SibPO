@@ -1,0 +1,20 @@
+model:
+  key: cosmos25_2b
+  arch: cosmos25
+  pretrained: nvidia/Cosmos-Predict2.5-2B          # gated: accept the NVIDIA Open Model License
+  revision: diffusers/base/post-trained
+  height: 256
+  width: 448
+  num_frames: 25
+  fps: 16
+  num_steps: 10              # 10-step stochastic sampler
+  noise_level: 0.7           # Flow-GRPO 'a'
+  guidance_scale: 7.0        # w0 (pipeline default)
+  conditional_frame_timestep: 1.0e-4
+  lora_rank: 64
+  lora_alpha: 64
+  gradient_checkpointing: true
+  offload_text_encoder: false
+eval_model:
+  height: 480                # ~480p at evaluation (official durations per benchmark)
+  width: 832

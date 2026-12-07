@@ -1,0 +1,8 @@
+method:   # DPH-RL: Flow-GRPO with the reverse KL replaced by the forward KL to base-model samples
+  name: dph_rl
+  trainer: rl
+  advantage: {preset: flow_grpo}
+  reward_source: readout
+  kl: forward_base
+  presample_dir: ${oc.env:SIBPO_OUT,outputs}/presample/${model.key}__${data.name}__s${train.seed}
+  presample_per_history: 2

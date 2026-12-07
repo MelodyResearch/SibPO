@@ -1,0 +1,19 @@
+model:
+  key: wan22_ti2v_5b
+  arch: wan22_ti2v
+  pretrained: Wan-AI/Wan2.2-TI2V-5B-Diffusers
+  height: 256                # Wan2.2 VAE 16x: 16 x 28 latents
+  width: 448
+  num_frames: 25
+  fps: 16
+  num_steps: 10
+  noise_level: 0.7
+  guidance_scale: 5.0
+  flow_shift: null           # keep the shipped scheduler config
+  lora_rank: 64
+  lora_alpha: 64
+  gradient_checkpointing: true
+  offload_text_encoder: false
+eval_model:
+  height: 480
+  width: 832

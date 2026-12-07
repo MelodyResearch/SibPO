@@ -1,0 +1,8 @@
+method:   # PISA-ORO (seg): reward backpropagated through sampler + decoder
+  name: oro_seg
+  trainer: oro
+  advantage: {preset: sibpo}
+  oro_reward: seg
+  grad_steps: all
+train:
+  micro_batch: 1

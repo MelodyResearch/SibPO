@@ -1,0 +1,6 @@
+method:   # quadratic member (omega = 1): energy / Brier form, differs from SibPO only in the weight
+  name: sibpo_m0
+  trainer: rl
+  advantage: {preset: sibpo_m0}
+  reward_source: readout
+  kl: reverse

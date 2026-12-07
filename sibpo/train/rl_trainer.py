@@ -48,7 +48,7 @@ class RLTrainer:
     def __init__(self, cfg):
         self.cfg = cfg
         self.rank, self.world, self.device = setup_dist()
-        seed_everything(int(cfg.train.seed) + self.rank)
+        seed_everything(int(cfg.train.seed))
         self.out = run_dir(cfg)
         if is_main():
             self.out.mkdir(parents=True, exist_ok=True)
@@ -63,6 +63,14 @@ class RLTrainer:
             m_dict["use_rslora"] = True
         self.wm = build_world_model(m_dict, self.device, lora=True, lora_path=cfg.model.get("init_lora"))
         self.params = trainable_parameters(self.wm.transformer)
+        if self.world > 1:
+            # Manual gradient averaging assumes identical model replicas.
+            import torch.distributed as dist
+            with torch.no_grad():
+                for param in self.params:
+                    dist.broadcast(param, src=0)
+            if self.rank:
+                seed_everything(int(cfg.train.seed) + self.rank)
         self.ema = ParamEMA(self.params, decay=self.opt_cfg.ema_decay) if (self.opt_cfg.enabled and self.opt_cfg.ema_decay > 0) else None
         self.opt = torch.optim.AdamW(self.params, lr=self.base_lr, betas=(0.9, 0.999), weight_decay=float(t.weight_decay), eps=1e-8)
         self._history_metrics: list[dict] = []

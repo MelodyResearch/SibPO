@@ -12,6 +12,16 @@ For generation $g$, the other siblings estimate a truncated inverse-frequency we
 
 Two presets are available. `sibpo_paper_literal` disables the optional training extensions and is the closest archived video preset to Algorithm S1. Its running scale uses the current batch on the first update and advantages are clipped at 5. The registry dispatches `sibpo`, which also enables kernel shaping, order warmup, scaled likelihood ratios, dual clipping, EMA and an advantage-weighted flow-matching loss. The available records establish the registry mapping and selected learning rates. They do not identify the exact historical executable or resolve whether all extensions were active in the reported runs.
 
+For each training history, the discrete estimator follows these steps.
+
+~~~text
+draw G continuations independently from the current policy
+read each outcome and compare it with the record and the other siblings
+compute each reward as record agreement × inverse-frequency weight − sibling correction
+subtract the leave-one-out baseline, apply the batch scale, and detach the advantages
+update the policy using the recorded transition log probabilities
+~~~
+
 ## Installation and CPU quick start
 
 From the repository root, use Python 3.12. The first example needs no model downloads. It learns a known three-cell distribution using sampled siblings, the implementation of Eq. (4–5), an unscaled advantage and a categorical score-function update. This is an educational experiment added for verification.
@@ -21,10 +31,11 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements/smoke.txt -e .
 python examples/distribution_learning.py
+python examples/distribution_learning.py --compare
 python -m pytest -q tests
 ```
 
-For just the equations and the categorical example, the dependencies are PyTorch, NumPy, SciPy and pytest. With seed 17, the CPU example learned approximately (0.539, 0.307, 0.155) for a target of (0.55, 0.30, 0.15). Its acceptance threshold is total variation below 0.05.
+For just the equations and the categorical example, the dependencies are PyTorch, NumPy, SciPy and pytest. With seed 17, the CPU example learned approximately (0.539, 0.307, 0.155) for a target of (0.55, 0.30, 0.15). The comparison traces sampled outcomes, rewards, advantages and gradient norms for both SibPO and single-sample matching under three seeds with equal budgets. The seed-17 SibPO acceptance threshold is total variation below 0.05.
 
 ### Local training, inference and evaluation
 
@@ -115,7 +126,7 @@ The last line runs the seed-0 Cosmos-2B PisaBench, Physion, Kubric, PAWBench/Cal
 | Appendix E, released PISA models | `python scripts/11_run_matrix.py --what eval --models OSP` |
 | Full Cosmos-2B matrix, including held-out Physion and continuation runs | `python scripts/11_run_matrix.py --what train --models C2B`, then `python scripts/11_run_matrix.py --what eval --models C2B` |
 
-For two nodes, run the same matrix stage on each node with `--num_nodes 2 --node_rank 0` and `--num_nodes 2 --node_rank 1`, respectively. Both nodes need the same checkout and shared output root. Complete prerequisites on both nodes before starting the next stage. The archived trainer initializes with a rank-dependent seed and averages gradients. A two-rank CPU probe found different initial LoRA A matrices across ranks. Historical per-rank states are unavailable. Distributed numerical equivalence to the paper is an open issue. Use the Slurm single-run wrapper with `RUN_ID` exported and a writable `logs/` directory. The external RLVR-World estimator requires preparation of its bandwidth and presample files before dispatching individual token-model runs.
+For two nodes, run the same matrix stage on each node with `--num_nodes 2 --node_rank 0` and `--num_nodes 2 --node_rank 1`, respectively. Both nodes need the same checkout and shared output root. Complete prerequisites on both nodes before starting the next stage. The archived trainer initialized each replica with a different seed. The revised trainer uses a shared model seed and broadcasts trainable parameters before constructing AdamW and EMA. The optimized preset now computes its Winsorization threshold over the global batch. Rollout noise remains keyed by update, history and sibling. Historical per-rank states are unavailable. Distributed numerical equivalence to the paper is an open issue. Use the Slurm single-run wrapper with `RUN_ID` exported and a writable `logs/` directory. The external RLVR-World estimator requires preparation of its bandwidth and presample files before dispatching individual token-model runs.
 
 ### Reproducing ablation studies
 
@@ -146,7 +157,7 @@ Use the unrounded entries in `tables/cells.csv`, identified by table, model, met
 | Check | Evidence |
 |---|---|
 | Equations, sampling and gradient flow | CPU numerical tests cover polynomial weights, reward subtraction, leave-one-out estimates and gradients. An independent finite difference checks the expected score gradient. |
-| Small-model end-to-end pipeline | CPU tests exercise miniature Cosmos, Wan and CogVideoX adapters, training, decoding and checkpoint output. CPU Gloo executed a two-process tiny training job. |
+| Small-model end-to-end pipeline | CPU tests exercise miniature Cosmos, Wan and CogVideoX adapters, training, decoding and checkpoint output. Two CPU/Gloo replicas agreed exactly at initialization and after each of two optimizer steps, including Adam moments. |
 | Evaluation from existing observations | The archived observations regenerated 1,337 metric cells and 16 confidence intervals. Table 1 agrees at the printed precision. Comparisons at the printed precision found four differing robot-metric entries in Table S3 and one CaliBench entry in Table S4. The appendix correlation between Real2Sim error and task centrality also differs. This check uses existing samples. |
 | Full GPU campaign | The registry reconstructs 555 training and 1,428 evaluation tasks. Pretrained-weight runs, CUDA/NCCL training and fresh end-to-end paper metrics await hardware validation. |
 

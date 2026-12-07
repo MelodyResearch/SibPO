@@ -23,9 +23,19 @@ class RunningScale:
 
     def _batch_stat(self, x: torch.Tensor) -> float:
         vals = x.detach().abs().to(torch.float64).flatten()
-        if self.winsor_quantile is not None and 0.5 < self.winsor_quantile < 1.0 and vals.numel() >= 8:
+        if self.winsor_quantile is not None and 0.5 < self.winsor_quantile < 1.0:
+            if dist.is_initialized():
+                # OnceSampler assigns equal numbers of histories to every rank.
+                if dist.get_backend() == "nccl":
+                    vals = vals.to(torch.device("cuda", torch.cuda.current_device()))
+                shards = [torch.empty_like(vals) for _ in range(dist.get_world_size())]
+                dist.all_gather(shards, vals.contiguous())
+                vals = torch.cat(shards)
+            if vals.numel() < 8:
+                return float(vals.mean())
+
             cap = torch.quantile(vals, float(self.winsor_quantile))
-            vals = vals.clamp_max(cap)
+            return float(vals.clamp_max(cap).mean())
         s = vals.sum()
         n = torch.tensor(float(vals.numel()), dtype=torch.float64, device=s.device)
         if dist.is_available() and dist.is_initialized():

@@ -5,13 +5,14 @@ permissions:
 jobs:
   math:
     if: github.event.repository.private == false || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-      - run: python -m pip install scipy numpy pytest -e .
+      - run: python -m pip install scipy==1.18.1 numpy==2.5.5 pytest==9.2.0 -e .
       - run: python -m pytest -q tests/test_core_paper_numbers.py tests/test_objective_gradient.py
-      - run: python examples/distribution_learning.py
+      - run: python examples/distribution_learning.py --compare

@@ -8,18 +8,18 @@
 
 <sup>1</sup>University of Southern California · <sup>2</sup>Meta · <sup>3</sup>Shanghai University of Sport
 
-[Project Page](https://xin-li-research.vercel.app/projects/sibpo.html) · [Paper](https://arxiv.org/abs/2611.24512) · [HF Paper](https://huggingface.co/papers/2611.24512) · [Research Video](https://xin-li-research.vercel.app/assets/sibpo/research-video/sibpo_research_video_1080p.mp4)
+[Project Page](https://xin-li-research.vercel.app/projects/sibpo.html) · [Paper](https://arxiv.org/abs/2611.24512) · [HF Paper](https://huggingface.co/papers/2611.24512) · [Demo](https://huggingface.co/spaces/Melodyyy22/SibPO) · [Research Video](https://xin-li-research.vercel.app/assets/sibpo/research-video/sibpo_research_video_1080p.mp4)
 
 <br>
 
-<a href="https://xin-li-research.vercel.app/projects/sibpo.html"><img src="assets/teaser.gif" width="100%" alt="Recorded generations of Flow-GRPO and SibPO from one PisaBench input, then the landing-time distributions of the shoe input from the evaluation records"></a>
+<a href="https://xin-li-research.vercel.app/projects/sibpo.html"><img src="assets/teaser.gif" width="100%" alt="Theoretical illustration: one observation branching into futures where a cloth touches or misses a block; then the landing-time distributions of the shoe input from the evaluation records"></a>
 
-<sub>Excerpt of the research film. First: recorded evaluation generations of Cosmos-Predict2.5-2B (PisaBench frame_id 7, eval IDs PB0076 and PB0139, gen_idx 0–4) with their recorded landing frames.
-Then: landing-time distributions of the shoe input (frame_id 0) from the evaluation records, 1,000 simulator draws vs 128 generations per method; no video is archived for that input.</sub>
+<sub>Excerpt of the research video. First: a theoretical illustration (a simulated toy scene, not model output) of one observation with several possible futures.
+Then: landing-time distributions of the PisaBench shoe input (frame_id 0) from the evaluation records of Cosmos-Predict2.5-2B, 1,000 simulator draws vs 128 generations per method; no video is archived for that input.</sub>
 
 </div>
 
-Model weights and a hosted live demo are not released yet; `demo.py` runs locally with your own GPU ([Inference](#inference)).
+Model weights and live inference are not released yet. The [Recorded Experiment Explorer](https://huggingface.co/spaces/Melodyyy22/SibPO) browses archived evaluation results (no generation, no weights); `demo.py` runs locally with your own GPU ([Inference](#inference)).
 
 **Contents:** [Overview](#overview) · [Updates](#updates) · [Quick start](#quick-start) · [Inference](#inference) · [Installation](#installation) · [Dataset preparation](#dataset-preparation) · [Training](#training) · [Evaluation](#evaluation) · [Reproducibility](#reproducibility-status) · [Documentation](#documentation) · [Citation](#citation) · [License](#acknowledgements-and-license)
 
@@ -51,7 +51,7 @@ update the policy using the recorded transition log probabilities
 
 ## Updates
 
-- **Dec 2026**: Inference interface (`demo.py`, `sibpo/inference.py`), [project page](https://xin-li-research.vercel.app/projects/sibpo.html), [video gallery](https://xin-li-research.vercel.app/projects/sibpo-demo.html) and research video.
+- **Dec 2026**: Inference interface (`demo.py`, `sibpo/inference.py`), [project page](https://xin-li-research.vercel.app/projects/sibpo.html), [video gallery](https://xin-li-research.vercel.app/projects/sibpo-demo.html), research video and [Recorded Experiment Explorer](https://huggingface.co/spaces/Melodyyy22/SibPO) (archived results, no inference).
 - **Dec 2026**: Research code release [v0.1.0](https://github.com/MelodyResearch/SibPO/releases/tag/v0.1.0).
 - **Nov 2026**: Paper on [arXiv](https://arxiv.org/abs/2611.24512) (v2, 30 Nov 2026).
 
@@ -210,4 +210,4 @@ Distributed numerical equivalence to the paper is an open issue ([docs/training.
 
 The SibPO objective and estimator are implemented in this repository. Video adapters use Diffusers, Transformers and PEFT. The autoregressive experiments integrate an external RLVR-World checkout. Dataset preparation and judging use the benchmark authors' implementations. Acquire external software, data and weights from their respective maintainers under the applicable terms. The integration includes [upstream license notices](THIRD_PARTY_NOTICES.md). [RLVR-World](https://github.com/thuml/RLVR-World) · [Diffusers](https://github.com/huggingface/diffusers) · [PEFT](https://github.com/huggingface/peft)
 
-The repository awaits a license decision from the code rights holders. External components retain their respective licenses. The figures in `assets/` come from the paper; the teaser is an excerpt of the research film, made from archived evaluation generations and statistics computed from the evaluation records.
+The repository awaits a license decision from the code rights holders. External components retain their respective licenses. The figures in `assets/` come from the paper; the teaser is an excerpt of the research video: a labelled theoretical illustration and statistics computed from the evaluation records.

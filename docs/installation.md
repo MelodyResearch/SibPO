@@ -12,7 +12,7 @@ source .venv/bin/activate
 python -m pip install -r requirements/smoke.txt -e .
 ```
 
-`requirements/smoke.txt` pins every package used by the CPU tests, including `tests/test_inference.py`.
+This environment is sufficient for the CPU test suite, including `tests/test_inference.py`.
 
 ## Full stack
 

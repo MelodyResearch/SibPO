@@ -124,7 +124,7 @@ Without `--adapter` the videos come from the base model, not from SibPO. `--mode
 
 ## Installation
 
-Tested environments: Python 3.12 on CPU for the examples and tests (`requirements/smoke.txt`), and Linux with CUDA for the video models. The full stack uses separate environments for the video, token-model, simulator and released-PISA stacks; see [docs/installation.md](docs/installation.md).
+The examples and CPU tests run with Python 3.12 and `requirements/smoke.txt`. The video models need Linux with CUDA; GPU execution of the full stack awaits hardware validation ([Reproducibility status](#reproducibility-status)). The full stack uses separate environments for the video, token-model, simulator and released-PISA stacks; see [docs/installation.md](docs/installation.md).
 
 ```bash
 source scripts/env.sh   # set absolute SIBPO_DATA, SIBPO_CKPT and SIBPO_OUT first

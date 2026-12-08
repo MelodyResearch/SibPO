@@ -1,16 +1,43 @@
+<div align="center">
+
 # SibPO
 
-**Comparing Each Generation with Independent Siblings Gives Video World Model Post-Training a Proper Objective for Outcome Frequencies**
+### Comparing Each Generation with Independent Siblings Gives Video World Model Post-Training a Proper Objective for Outcome Frequencies
 
-Xin Li, Yunlong Jia, Yiwen Chen · 2026 · [arXiv:2611.24512](https://arxiv.org/abs/2611.24512)
+[Xin Li](https://xin-li-research.vercel.app/)<sup>1</sup> · Yunlong Jia<sup>2</sup> · Yiwen Chen<sup>3</sup>
+
+<sup>1</sup>University of Southern California · <sup>2</sup>Meta · <sup>3</sup>Shanghai University of Sport
+
+[Project Page](https://xin-li-research.vercel.app/projects/sibpo.html) · [Paper](https://arxiv.org/abs/2611.24512) · [Video Gallery](https://xin-li-research.vercel.app/projects/sibpo-demo.html) · [Research Video](https://xin-li-research.vercel.app/projects/sibpo.html#video)
+
+<br>
+
+<a href="https://xin-li-research.vercel.app/projects/sibpo.html"><img src="assets/teaser.gif" width="100%" alt="Five recorded generations each of Flow-GRPO and SibPO from the same PisaBench input frame"></a>
+
+<sub>Recorded evaluation generations of Cosmos-Predict2.5-2B (PisaBench frame_id 7, eval IDs PB0076 and PB0139, gen_idx 0–4), played in real time.
+They illustrate sampling from one input, not the distributional gain, which is measured over all inputs (Table 1).</sub>
+
+</div>
+
+Model weights and a hosted live demo are not released yet; `demo.py` runs locally with your own GPU ([Inference](#inference)).
+
+**Contents:** [Overview](#overview) · [Updates](#updates) · [Quick start](#quick-start) · [Inference](#inference) · [Installation](#installation) · [Dataset preparation](#dataset-preparation) · [Training](#training) · [Evaluation](#evaluation) · [Reproducibility](#reproducibility-status) · [Documentation](#documentation) · [Citation](#citation) · [License](#acknowledgements-and-license)
+
+---
 
 ## Overview
 
 A first frame can admit several physical outcomes. Matching every generation to one recorded continuation can reward a model for always choosing the most common outcome. SibPO trains on repeated generations conditioned on the same history. Each sibling draws its own initial noise and step noise.
 
-## Method
+<p align="center"><img src="assets/figure1.jpg" width="62%" alt="Figure 1 of the paper"></p>
+
+<p align="center"><sub>Figure 1 of the paper. Flow-GRPO compares each generation only with the recorded future; SibPO also compares it with its siblings, so the rarer outcome is kept. Five samples per method are illustrative.</sub></p>
+
+### Method
 
 For generation $g$, the other siblings estimate a truncated inverse-frequency weight $\omega_g$ using elementary symmetric polynomials of their disagreements. Agreement with the recorded future is multiplied by this weight. A second term, $\rho_g$, measures agreement with siblings while excluding the comparison partner from the weight estimate. For the discrete-cell estimator with $\lambda=1$, the expected update follows the negative gradient of a divergence minimized at the data frequencies. The baseline is recomputed after leaving out $g$. Algorithm S1 uses one running scale across the batch. See [the reward implementation](sibpo/core/sibling_reward.py), [advantages](sibpo/core/advantages.py) and [the exact objective](sibpo/core/theory.py).
+
+<p align="center"><img src="assets/figure2.jpg" width="100%" alt="Figure 2 of the paper: overview of SibPO on one training group"></p>
 
 For each training history, the discrete estimator follows these steps.
 
@@ -22,7 +49,15 @@ subtract the leave-one-out baseline, apply the batch scale, and detach the advan
 update the policy using the recorded transition log probabilities
 ~~~
 
-## CPU quick start
+## Updates
+
+- **Dec 2026**: Inference interface (`demo.py`, `sibpo/inference.py`), [project page](https://xin-li-research.vercel.app/projects/sibpo.html), [video gallery](https://xin-li-research.vercel.app/projects/sibpo-demo.html) and research video.
+- **Dec 2026**: Research code release [v0.1.0](https://github.com/MelodyResearch/SibPO/releases/tag/v0.1.0).
+- **Nov 2026**: Paper on [arXiv](https://arxiv.org/abs/2611.24512) (v2, 30 Nov 2026).
+
+## Quick start
+
+### CPU quick start
 
 From the repository root, install the Python 3.12 CPU environment. The categorical example runs without external data or model weights.
 
@@ -69,6 +104,58 @@ python examples/evaluate_history.py "$SIBPO_OUT/runs/quickstart"
 
 The fixed-seed tiny Wan example produced identical brightness cells for the four siblings. Its centered advantages and gradient norm were zero at both updates. Use the categorical example to observe frequency learning. The tiny-adapter tests also exercise decoding, likelihood recomputation and backpropagation for all three video architectures.
 
+## Inference
+
+`demo.py` samples several independent futures of one image and writes one MP4 per sample plus `metadata.json` (model, adapter hash, seed, settings, run time). It was added for the release and wraps the evaluation path of `sibpo/eval/generate.py`.
+
+```bash
+python demo.py --image input.png --prompt "An object falls." --model cosmos25_2b \
+  --adapter /path/to/sibpo_run --num_samples 4 --seed 17 --output_dir outputs/demo
+```
+
+```python
+from sibpo.inference import SibPOPipeline
+pipe = SibPOPipeline.from_config("cosmos25_2b", adapter="/path/to/sibpo_run")
+result = pipe("input.png", "An object falls.", num_samples=4, seed=17)
+result.save("outputs/demo")
+```
+
+Without `--adapter` the videos come from the base model, not from SibPO. `--model tiny_cosmos25` runs a random miniature model on CPU as a smoke test. Options, reproducibility of the noise and requirements: [docs/inference.md](docs/inference.md).
+
+## Installation
+
+Tested environments: Python 3.12 on CPU for the examples and tests (`requirements/smoke.txt`), and Linux with CUDA for the video models. The full stack uses separate environments for the video, token-model, simulator and released-PISA stacks; see [docs/installation.md](docs/installation.md).
+
+```bash
+source scripts/env.sh   # set absolute SIBPO_DATA, SIBPO_CKPT and SIBPO_OUT first
+bash scripts/00_setup.sh
+conda activate sibpo
+bash scripts/01_download_weights.sh
+```
+
+## Dataset preparation
+
+Stages 02–06 download PISA drops, Physion, the RT-1 split of Open X-Embodiment and the evaluation benchmarks, generate Kubric scenes, split histories by scene and build readouts and reference records. Training manifests retain a single recorded future per history. Gated weights and datasets remain subject to their providers' terms. Commands and the Real2Sim requirements: [docs/installation.md](docs/installation.md#dataset-preparation).
+
+## Training
+
+Training runs are addressed by registry IDs such as `C2B/sibpo/full/G8/u150/s0` (model, method, split, group size, updates, seed). The archived campaign targets two nodes of eight A100-SXM4-80GB cards; a standard run uses four GPUs in bf16, four histories per update, eight siblings per history, 150 updates, rank-64 LoRA and ten stochastic sampling steps at 256 × 448 for 25 frames.
+
+```bash
+python scripts/09_build_registry.py
+python scripts/11_run_matrix.py --what train --id C2B/sibpo/full/G8/u150/s0
+```
+
+Single-GPU commands, archived run settings, multi-node notes and ablations: [docs/training.md](docs/training.md).
+
+## Evaluation
+
+```bash
+python -m sibpo.eval.run --eval_id PB0139 PH0049 KU0040 PW0034 SV0040
+```
+
+This runs the seed-0 Cosmos-2B PisaBench, Physion, Kubric, PAWBench/CaliBench and single-video passes. The commands for every paper table, appendix analyses and figure scripts are in [docs/evaluation.md](docs/evaluation.md).
+
 ## Repository structure and supported models
 
 | Location | Purpose |
@@ -79,93 +166,9 @@ The fixed-seed tiny Wan example produced identical brightness cells for the four
 | `sibpo/integrations/rlvr_world/` | iVideoGPT post-training, RT-1 evaluation and Real2Sim policy evaluation |
 | `sibpo/data/`, `sibpo/readouts/` | History preparation, sampling and outcome extraction |
 | `sibpo/eval/`, `sibpo/records/`, `sibpo/analysis/` | Generation, metrics, observation schemas, bootstrap intervals, tables and figures |
+| `sibpo/inference.py`, `demo.py` | Release inference interface (added after the paper experiments) |
 | `configs/`, `scripts/` | Model, method and split configuration, experiment registry and launchers |
 | `examples/`, `tests/` | Runnable teaching examples and numerical and integration tests |
-
-## Installation and dataset preparation
-
-For the full stack, use a dedicated Linux CUDA environment, Bash, Conda, Docker, Git, wget, unzip and the Google Cloud CLI. Set absolute `SIBPO_DATA`, `SIBPO_CKPT` and `SIBPO_OUT` on shared storage before sourcing `scripts/env.sh`. The setup script installs separate environments for the video, token-model, simulator and released-PISA stacks. Most external dependencies follow upstream branches. The historical environment lock is unavailable.
-
-```bash
-source scripts/env.sh
-bash scripts/00_setup.sh
-conda activate sibpo
-bash scripts/01_download_weights.sh
-bash scripts/02_download_data.sh
-bash scripts/03_kubric_generate.sh
-python scripts/04_prepare_histories.py --all
-torchrun --nproc_per_node 4 scripts/05_build_readouts.py --step records
-python scripts/05_build_readouts.py --step edges
-python scripts/05_build_readouts.py --step physion_judge
-python scripts/06_build_reference_records.py --all
-```
-
-Obtain access to gated weights from their providers. Stage 02 retrieves PISA drops, Physion and the RT-1 split of Open X-Embodiment, plus evaluation benchmarks. Stage 03 generates Kubric throw, bounce and collision scenes. Training manifests retain a single recorded future per history. Stage 04 splits by scene, reserving 10% for validation where applicable. Full transfer runs omit falling histories or one Physion scenario. Official data and checkpoints remain subject to their providers' terms. [PISA](https://github.com/vision-x-nyu/pisa-experiments) · [Physion](https://github.com/cogtoolslab/physics-benchmarking-neurips2021) · [Kubric](https://github.com/google-research/kubric) · [Open X-Embodiment](https://robotics-transformer-x.github.io/)
-
-The Real2Sim branch requires the ten task folders under `$SIBPO_DATA/real2sim_frames` and a user-supplied `$SIBPO_DATA/simpler_real_success_rates.csv` with columns `policy,task,real_success_rate,source`. Use the display names in `POLICY_NAMES` and `TASK_NAMES` and one row for each of 50 pairs. The original frame-selection manifest is unavailable. For video-only preparation, replace stage 06's `--all` with `--kubric --readout_check --physion --calibench --pawbench`. PAWBench and CaliBench use separately authorized judge services. [SIMPLER](https://github.com/simpler-env/SimplerEnv) · [PAWBench](https://github.com/Andrew0613/PAWBench) · [CaliBench](https://github.com/odysseyml/CaliBench)
-
-## Single-GPU training, inference and evaluation
-
-With the video dependencies, prepared manifests, readouts and Cosmos-2B weights available, this command requests one history per update on one CUDA device. The base and trained model are scored on the same validation history. The command and configuration have been checked locally. GPU execution and peak memory remain unverified.
-
-```bash
-CUDA_VISIBLE_DEVICES=0 python -m sibpo.train.launch --model cosmos25_2b --method sibpo_paper_literal \
-  --data mixture_full train.P=1 train.G=4 train.num_updates=2 train.micro_batch=1 run.name=single_gpu
-CUDA_VISIBLE_DEVICES=0 python examples/evaluate_history.py "$SIBPO_OUT/runs/single_gpu" --base
-CUDA_VISIBLE_DEVICES=0 python examples/evaluate_history.py "$SIBPO_OUT/runs/single_gpu"
-```
-
-## Reproducing paper experiments
-
-**Hardware.** The archived campaign targets two nodes of eight A100-SXM4-80GB cards. A standard training run uses four GPUs in bf16, four histories per update and eight siblings per history. The full schedule uses 150 updates, three seeds (0, 1, 2), rank-64 LoRA and ten stochastic sampling steps at 256 × 448 for 25 frames. Registry jobs can run concurrently within a node. Run IDs specify the model, method, split, group size, updates and seed.
-
-Start with a fresh output root. Install the archived learning rates, KL coefficients and deployment multipliers as configuration. To repeat model selection instead, use stage 10's validation grid and stage 12's spread sweep.
-
-```bash
-mkdir -p "$SIBPO_OUT/selection"
-cp -n configs/run_settings/*.json "$SIBPO_OUT/selection/"
-python scripts/09_build_registry.py
-python scripts/11_run_matrix.py --what train --id C2B/sibpo/full/G8/u150/s0 --dry
-python scripts/11_run_matrix.py --what train --id C2B/sibpo/full/G8/u150/s0
-python -m sibpo.eval.run --eval_id PB0139 PH0049 KU0040 PW0034 SV0040
-```
-
-The last line runs the seed-0 Cosmos-2B PisaBench, Physion, Kubric, PAWBench/CaliBench and single-video passes. Record keys fix the checkpoint, split, evaluation seed and deployment setting. Use a separate output root for reduced sample counts. The `--n_gen` debug option writes to the same evaluation ID as the full pass.
-
-| Paper experiment | Example command after preparation |
-|---|---|
-| Table 1, Flow-GRPO comparison | `python scripts/11_run_matrix.py --what train --id C2B/fgrpo/full/G8/u150/s0`, then `python -m sibpo.eval.run --eval_id PB0076` |
-| Table 1, held-out falling | `python scripts/11_run_matrix.py --what train --id C2B/sibpo/no_falling/G8/u150/s0`, then `python -m sibpo.eval.run --eval_id PB0157` |
-| Tables S2, S4, S5, other video models | `python scripts/11_run_matrix.py --what train --models W5B CV5B C14B`, then `python scripts/11_run_matrix.py --what eval --models W5B CV5B C14B` |
-| Table S3, iVideoGPT and robot policy success | `bash scripts/rlvr_world/run_all.sh` after setting up RT-1, initial frames and reference rates |
-| Appendix E, released PISA models | `python scripts/11_run_matrix.py --what eval --models OSP` |
-| Full Cosmos-2B matrix, including held-out Physion and continuation runs | `python scripts/11_run_matrix.py --what train --models C2B`, then `python scripts/11_run_matrix.py --what eval --models C2B` |
-
-For two nodes, run the same matrix stage on each node with `--num_nodes 2 --node_rank 0` and `--num_nodes 2 --node_rank 1`, respectively. Both nodes need the same checkout and shared output root. Complete prerequisites on both nodes before starting the next stage. The archived trainer initialized each replica with a different seed. The revised trainer uses a shared model seed and broadcasts trainable parameters before constructing AdamW and EMA. The optimized preset now computes its Winsorization threshold over the global batch. Rollout noise remains keyed by update, history and sibling. Historical per-rank states are unavailable. Distributed numerical equivalence to the paper is an open issue. Use the Slurm single-run wrapper with `RUN_ID` exported and a writable `logs/` directory. The external RLVR-World estimator requires preparation of its bandwidth and presample files before dispatching individual token-model runs.
-
-### Reproducing ablation studies
-
-```bash
-python scripts/theory_tables.py
-python scripts/11_run_matrix.py --what train --id C2B/sibpo_lam05/full/G8/u150/s0
-python -m sibpo.eval.run --eval_id PB0166
-python scripts/11_run_matrix.py --what train --id C2B/sibpo_sharednoise/full/G8/u150/s0
-python -m sibpo.eval.run --eval_id PB0196
-```
-
-The registry also covers group size and restart (S1), other-history partners, mean-of-others and group standard deviation (S6), noise replay (S7), readout flips (S8) and sampler/guidance (S9). Stage 09 writes training and evaluation CSVs under `$SIBPO_OUT/records`. Inspect these for all seeds, dependencies and IDs. Compare optional training extensions when interpreting ablations. Most variant presets disable the extensions enabled by the main `sibpo` preset.
-
-```bash
-python scripts/appendix_gamma_u.py
-python scripts/appendix_judge_agreement.py agreement
-python scripts/appendix_judge_agreement.py annotate
-# After independently completing the annotation sheets:
-python scripts/appendix_judge_agreement.py merge
-python scripts/13_make_tables.py
-python scripts/14_make_figures.py
-```
-
-Use the unrounded entries in `tables/cells.csv`, identified by table, model, method, setting and metric, for comparisons. The LaTeX exporter groups some results differently from the paper's numbering. Some qualitative panels require selected evaluation videos and manual composition.
 
 ## Reproducibility status
 
@@ -177,6 +180,18 @@ Two presets are available. `sibpo_paper_literal` disables the optional training 
 | Small-model end-to-end pipeline | CPU tests exercise miniature Cosmos, Wan and CogVideoX adapters, training, decoding and checkpoint output. Two CPU/Gloo replicas agreed exactly at initialization and after each of two optimizer steps, including Adam moments. |
 | Evaluation from existing observations | The archived observations regenerated 1,337 metric cells and 16 confidence intervals. Table 1 agrees at the printed precision. Comparisons at the printed precision found four differing robot-metric entries in Table S3 and one CaliBench entry in Table S4. Appendix correlations for Real2Sim centrality and two PisaBench models also differ at the reported precision. This check uses existing samples. |
 | Full GPU campaign | The registry reconstructs 555 training and 1,428 evaluation tasks. Pretrained-weight runs, CUDA/NCCL training and fresh end-to-end paper metrics await hardware validation. |
+
+Distributed numerical equivalence to the paper is an open issue ([docs/training.md](docs/training.md#multiple-nodes)). The historical environment lock and the original Real2Sim frame-selection manifest are unavailable.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [docs/installation.md](docs/installation.md) | CPU and full-stack environments, dataset preparation, Real2Sim inputs |
+| [docs/inference.md](docs/inference.md) | `demo.py` options, Python API, base / adapter / tiny modes, output metadata |
+| [docs/training.md](docs/training.md) | Single-GPU run, paper training matrix, multi-node notes, ablations |
+| [docs/evaluation.md](docs/evaluation.md) | Commands per paper table, appendix analyses, tables and figures |
+| [Project page](https://xin-li-research.vercel.app/projects/sibpo.html) | Videos, method figure, reported results, limitations, BibTeX |
 
 ## Citation
 
@@ -195,4 +210,4 @@ Two presets are available. `sibpo_paper_literal` disables the optional training 
 
 The SibPO objective and estimator are implemented in this repository. Video adapters use Diffusers, Transformers and PEFT. The autoregressive experiments integrate an external RLVR-World checkout. Dataset preparation and judging use the benchmark authors' implementations. Acquire external software, data and weights from their respective maintainers under the applicable terms. The integration includes [upstream license notices](THIRD_PARTY_NOTICES.md). [RLVR-World](https://github.com/thuml/RLVR-World) · [Diffusers](https://github.com/huggingface/diffusers) · [PEFT](https://github.com/huggingface/peft)
 
-The repository awaits a license decision from the code rights holders. External components retain their respective licenses.
+The repository awaits a license decision from the code rights holders. External components retain their respective licenses. The teaser and figures in `assets/` come from the paper and its archived evaluation generations.

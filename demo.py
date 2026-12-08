@@ -25,8 +25,10 @@ def main(argv=None):
     ap.add_argument("--num_samples", type=int, default=4, help="independent generations")
     ap.add_argument("--seed", default="0", help="sampling seed (with --batch, fixes every sample)")
     ap.add_argument("--output_dir", required=True)
-    ap.add_argument("--height", type=int, default=None, help="default: model config (multiple of 16)")
-    ap.add_argument("--width", type=int, default=None, help="default: model config (multiple of 16)")
+    ap.add_argument("--height", type=int, default=None,
+                    help="default: 480x832 for cosmos25_2b (sibpo.inference.INFERENCE_SIZE), else model config; multiple of 16")
+    ap.add_argument("--width", type=int, default=None,
+                    help="default: 480x832 for cosmos25_2b (sibpo.inference.INFERENCE_SIZE), else model config; multiple of 16")
     ap.add_argument("--num_frames", type=int, default=None, help="default: model config (4k+1)")
     ap.add_argument("--fps", type=float, default=None, help="playback fps of the MP4 files (default: model fps)")
     ap.add_argument("--sampler", choices=["sde", "ode"], default="sde", help="sde = training sampler (default)")

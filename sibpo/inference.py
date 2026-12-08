@@ -115,6 +115,14 @@ class InferenceResult:
         return paths
 
 
+# Default sampling size of this inference interface. Training and the benchmark code keep the sizes of
+# configs/models/*.yaml. For the un-adapted Cosmos-Predict2.5-2B base model, a test on a ZeroGPU MIG slice (2026-12-08)
+# gave colour noise after the conditioning frame at the training size 256x448 and coherent futures at 480x832, the
+# config's `eval_model` size. This was checked only for the base model, not for SibPO adapters. Pass height/width
+# (demo.py --height/--width) to sample at any other size.
+INFERENCE_SIZE = {"cosmos25_2b": (480, 832)}
+
+
 class SibPOPipeline:
     """Loads one world model (optionally with a LoRA adapter) and samples independent continuations."""
 
@@ -131,7 +139,8 @@ class SibPOPipeline:
         if dev.type == "cpu" and not tiny and not allow_cpu:
             raise RuntimeError(f"{model} needs a CUDA GPU; pass allow_cpu=True (--allow_cpu) to try anyway, "
                                "or use a tiny_* model for a smoke test")
-        h, w, t = height or cfg["height"], width or cfg["width"], num_frames or cfg["num_frames"]
+        dh, dw = INFERENCE_SIZE.get(model, (cfg["height"], cfg["width"]))
+        h, w, t = height or dh, width or dw, num_frames or cfg["num_frames"]
         if h % 16 or w % 16:
             raise ValueError(f"height and width must be multiples of 16, got {h}x{w}")
         if t < 5 or (t - 1) % 4:

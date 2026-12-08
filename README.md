@@ -8,14 +8,14 @@
 
 <sup>1</sup>University of Southern California · <sup>2</sup>Meta · <sup>3</sup>Shanghai University of Sport
 
-[Project Page](https://xin-li-research.vercel.app/projects/sibpo.html) · [Paper](https://arxiv.org/abs/2611.24512) · [HF Paper](https://huggingface.co/papers/2611.24512) · [Research Video](https://xin-li-research.vercel.app/projects/sibpo.html#video)
+[Project Page](https://xin-li-research.vercel.app/projects/sibpo.html) · [Paper](https://arxiv.org/abs/2611.24512) · [HF Paper](https://huggingface.co/papers/2611.24512) · [Research Video](https://xin-li-research.vercel.app/assets/sibpo/research-video/sibpo_research_video_1080p.mp4)
 
 <br>
 
-<a href="https://xin-li-research.vercel.app/projects/sibpo.html"><img src="assets/teaser.gif" width="100%" alt="Five recorded generations each of Flow-GRPO and SibPO from the same PisaBench input frame"></a>
+<a href="https://xin-li-research.vercel.app/projects/sibpo.html"><img src="assets/teaser.gif" width="100%" alt="Recorded generations of Flow-GRPO and SibPO from one PisaBench input, then the landing-time distributions of the shoe input from the evaluation records"></a>
 
-<sub>Recorded evaluation generations of Cosmos-Predict2.5-2B (PisaBench frame_id 7, eval IDs PB0076 and PB0139, gen_idx 0–4), played in real time.
-They illustrate sampling from one input, not the distributional gain, which is measured over all inputs (Table 1).</sub>
+<sub>Excerpt of the research film. First: recorded evaluation generations of Cosmos-Predict2.5-2B (PisaBench frame_id 7, eval IDs PB0076 and PB0139, gen_idx 0–4) with their recorded landing frames.
+Then: landing-time distributions of the shoe input (frame_id 0) from the evaluation records, 1,000 simulator draws vs 128 generations per method; no video is archived for that input.</sub>
 
 </div>
 
@@ -120,7 +120,7 @@ result = pipe("input.png", "An object falls.", num_samples=4, seed=17)
 result.save("outputs/demo")
 ```
 
-Without `--adapter` the videos come from the base model, not from SibPO. `--model tiny_cosmos25` runs a random miniature model on CPU as a smoke test. Options, reproducibility of the noise and requirements: [docs/inference.md](docs/inference.md).
+Without `--adapter` the videos come from the base model, not from SibPO. For `cosmos25_2b` the interface samples at 480×832 by default, the evaluation size of `configs/models/cosmos25_2b.yaml`; training keeps 256×448. In a test of the un-adapted base model on a ZeroGPU slice (2026-12-08), 256×448 gave colour noise after the conditioning frame and 480×832 gave coherent futures. This was checked only for the base model, not for any SibPO checkpoint; `--height` and `--width` select another size. `--model tiny_cosmos25` runs a random miniature model on CPU as a smoke test. Options, reproducibility of the noise and requirements: [docs/inference.md](docs/inference.md).
 
 ## Installation
 
@@ -210,4 +210,4 @@ Distributed numerical equivalence to the paper is an open issue ([docs/training.
 
 The SibPO objective and estimator are implemented in this repository. Video adapters use Diffusers, Transformers and PEFT. The autoregressive experiments integrate an external RLVR-World checkout. Dataset preparation and judging use the benchmark authors' implementations. Acquire external software, data and weights from their respective maintainers under the applicable terms. The integration includes [upstream license notices](THIRD_PARTY_NOTICES.md). [RLVR-World](https://github.com/thuml/RLVR-World) · [Diffusers](https://github.com/huggingface/diffusers) · [PEFT](https://github.com/huggingface/peft)
 
-The repository awaits a license decision from the code rights holders. External components retain their respective licenses. The teaser and figures in `assets/` come from the paper and its archived evaluation generations.
+The repository awaits a license decision from the code rights holders. External components retain their respective licenses. The figures in `assets/` come from the paper; the teaser is an excerpt of the research film, made from archived evaluation generations and statistics computed from the evaluation records.

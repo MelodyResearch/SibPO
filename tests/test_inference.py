@@ -97,3 +97,14 @@ def test_cli_smoke(image, tmp_path):
                "--num_samples", "2", "--seed", "17", "--batch", "2", "--device", "cpu", "--output_dir", str(tmp_path)])
     meta = json.loads((tmp_path / "metadata.json").read_text())
     assert meta["mode"] == "tiny" and meta["seed"] == 17 and len(meta["files"]) == 2
+
+
+def test_release_inference_size_is_the_eval_size():
+    """The inference interface samples Cosmos-2B at the config's evaluation size; training sizes stay unchanged."""
+    import yaml
+    from pathlib import Path
+    from sibpo.inference import INFERENCE_SIZE
+    cfg = yaml.safe_load((Path(__file__).resolve().parents[1] / "configs/models/cosmos25_2b.yaml").read_text())
+    assert INFERENCE_SIZE["cosmos25_2b"] == (cfg["eval_model"]["height"], cfg["eval_model"]["width"]) == (480, 832)
+    assert (cfg["model"]["height"], cfg["model"]["width"]) == (256, 448)
+    assert "tiny_cosmos25" not in INFERENCE_SIZE

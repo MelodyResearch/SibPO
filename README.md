@@ -8,7 +8,7 @@
 
 <sup>1</sup>University of Southern California · <sup>2</sup>Meta · <sup>3</sup>Shanghai University of Sport
 
-[Project Page](https://xin-li-research.vercel.app/projects/sibpo.html) · [Paper](https://arxiv.org/abs/2611.24512) · [Video Gallery](https://xin-li-research.vercel.app/projects/sibpo-demo.html) · [Research Video](https://xin-li-research.vercel.app/projects/sibpo.html#video)
+[Project Page](https://xin-li-research.vercel.app/projects/sibpo.html) · [Paper](https://arxiv.org/abs/2611.24512) · [HF Paper](https://huggingface.co/papers/2611.24512) · [Video Gallery](https://xin-li-research.vercel.app/projects/sibpo-demo.html) · [Research Video](https://xin-li-research.vercel.app/projects/sibpo.html#video)
 
 <br>
 
